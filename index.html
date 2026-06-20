@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>dot.profile — create your card</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #533AB7;
+    --accent-light: #EEEDFE;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  /* NAV */
+  nav {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-badge {
+    font-size: 11px;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  /* BUILDER PANEL */
+  .builder {
+    padding: 2rem;
+    overflow-y: auto;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+  }
+
+  .builder h2 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.3px;
+  }
+
+  .section-block {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  textarea { resize: none; height: 70px; line-height: 1.5; }
+
+  .avatar-picker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .avatar-preview {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .upload-btn {
+    font-size: 13px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .upload-btn:hover { background: var(--bg); }
+
+  .theme-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.active { border-color: var(--text); }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .social-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  /* PREVIEW PANEL */
+  .preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--bg);
+  }
+
+  .preview-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .phone {
+    width: 300px;
+    background: #1a1a1a;
+    border-radius: 42px;
+    padding: 14px 10px;
+    position: relative;
+  }
+
+  .phone-notch {
+    width: 90px;
+    height: 22px;
+    background: #1a1a1a;
+    border-radius: 0 0 16px 16px;
+    margin: 0 auto 6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .phone-screen {
+    background: #fff;
+    border-radius: 32px;
+    overflow: hidden;
+    min-height: 540px;
+  }
+
+  .p-header {
+    padding: 36px 20px 24px;
+    text-align: center;
+    transition: background 0.4s;
+  }
+
+  .p-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 600;
+    color: #fff;
+    border: 3px solid rgba(255,255,255,0.5);
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+
+  .p-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .p-name {
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+    min-height: 24px;
+  }
+
+  .p-title {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 6px;
+    min-height: 18px;
+  }
+
+  .p-bio {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.5;
+    min-height: 16px;
+  }
+
+  .p-body { padding: 16px; }
+
+  .p-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #aaa;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .p-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f5f4f0;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #333;
+    min-height: 38px;
+  }
+
+  .p-contact-icon {
+    font-size: 15px;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .p-divider {
+    height: 1px;
+    background: #eee;
+    margin: 12px 0;
+  }
+
+  .p-social-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .p-social-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 4px;
+    background: #f5f4f0;
+    border-radius: 8px;
+    font-size: 10px;
+    color: #666;
+  }
+
+  .p-social-btn span { font-size: 17px; }
+
+  .p-save-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.4s, opacity 0.15s;
+  }
+
+  .p-save-btn:hover { opacity: 0.88; }
+
+  .p-dot-badge {
+    text-align: center;
+    font-size: 10px;
+    color: #bbb;
+    padding: 10px 0 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .hidden { display: none; }
+
+  @media (max-width: 768px) {
+    body { grid-template-columns: 1fr; }
+    .builder { border-right: none; border-bottom: 1px solid var(--border); }
+    .phone { width: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">dot<span>.</span>profile <span style="font-size:13px; font-weight:400; color:var(--muted); margin-left:4px;">builder</span></div>
+  <span class="nav-badge">Live preview</span>
+</nav>
+
+<!-- BUILDER -->
+<div class="builder">
+  <h2>Fill in your details — preview updates instantly</h2>
+
+  <!-- PHOTO + NAME -->
+  <div class="section-block">
+    <p class="section-title">Identity</p>
+
+    <div class="avatar-picker">
+      <div class="avatar-preview" id="builderAvatar">AK</div>
+      <div>
+        <button class="upload-btn" onclick="document.getElementById('photoUpload').click()">Upload photo</button>
+        <input type="file" id="photoUpload" accept="image/*" class="hidden" onchange="handlePhoto(event)" />
+        <p style="font-size:11px; color:var(--muted); margin-top:5px;">JPG or PNG, square works best</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Full name</label>
+      <input type="text" id="inp-name" placeholder="Ahmed Khan" oninput="update()" />
+    </div>
+    <div class="field">
+      <label>Job title</label>
+      <input type="text" id="inp-title" placeholder="Product Designer" oninput="update()" />
+    </div>
+    <div class="field">
+      <label>Short bio</label>
+      <textarea id="inp-bio" placeholder="Building things people love. Based in Karachi." oninput="update()"></textarea>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="section-block">
+    <p class="section-title">Contact info</p>
+    <div class="field">
+      <label>Phone number</label>
+      <input type="tel" id="inp-phone" placeholder="+92 300 1234567" oninput="update()" />
+    </div>
+    <div class="field">
+      <label>Email address</label>
+      <input type="email" id="inp-email" placeholder="ahmed@example.com" oninput="update()" />
+    </div>
+    <div class="field">
+      <label>Website</label>
+      <input type="url" id="inp-website" placeholder="https://ahmedkhan.com" oninput="update()" />
+    </div>
+  </div>
+
+  <!-- SOCIALS -->
+  <div class="section-block">
+    <p class="section-title">Social links</p>
+    <div class="social-row">
+      <div class="social-icon" style="background:#fce4ec; font-size:16px;">📸</div>
+      <input type="text" id="inp-instagram" placeholder="Instagram username" oninput="update()" />
+    </div>
+    <div class="social-row">
+      <div class="social-icon" style="background:#e3f2fd; font-size:16px;">💼</div>
+      <input type="text" id="inp-linkedin" placeholder="LinkedIn username" oninput="update()" />
+    </div>
+    <div class="social-row">
+      <div class="social-icon" style="background:#f3e5f5; font-size:16px;">🐦</div>
+      <input type="text" id="inp-twitter" placeholder="X / Twitter username" oninput="update()" />
+    </div>
+    <div class="social-row">
+      <div class="social-icon" style="background:#e8f5e9; font-size:16px;">▶️</div>
+      <input type="text" id="inp-youtube" placeholder="YouTube channel" oninput="update()" />
+    </div>
+  </div>
+
+  <!-- THEME -->
+  <div class="section-block">
+    <p class="section-title">Card theme</p>
+    <div class="theme-row">
+      <div class="swatch active" style="background:#533AB7;" data-color="#533AB7" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#0F6E56;" data-color="#0F6E56" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#993C1D;" data-color="#993C1D" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#185FA5;" data-color="#185FA5" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#2C2C2A;" data-color="#2C2C2A" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#993556;" data-color="#993556" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#854F0B;" data-color="#854F0B" onclick="setTheme(this)"></div>
+      <div class="swatch" style="background:#3B6D11;" data-color="#3B6D11" onclick="setTheme(this)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<div class="preview">
+  <p class="preview-label">Live preview</p>
+  <div class="phone">
+    <div class="phone-notch"></div>
+    <div class="phone-screen">
+
+      <div class="p-header" id="p-header" style="background:#533AB7;">
+        <div class="p-avatar" id="p-avatar" style="background:rgba(255,255,255,0.2);">AK</div>
+        <div class="p-name" id="p-name">Ahmed Khan</div>
+        <div class="p-title" id="p-title">Product Designer</div>
+        <div class="p-bio" id="p-bio">Building things people love.</div>
+      </div>
+
+      <div class="p-body">
+        <p class="p-section-label">Contact</p>
+
+        <div class="p-contact-row" id="row-phone">
+          <span class="p-contact-icon">📞</span>
+          <span id="p-phone">+92 300 1234567</span>
+        </div>
+        <div class="p-contact-row" id="row-email">
+          <span class="p-contact-icon">✉️</span>
+          <span id="p-email">ahmed@example.com</span>
+        </div>
+        <div class="p-contact-row" id="row-website">
+          <span class="p-contact-icon">🌐</span>
+          <span id="p-website">ahmedkhan.com</span>
+        </div>
+
+        <div class="p-divider"></div>
+        <p class="p-section-label">Socials</p>
+
+        <div class="p-social-grid" id="p-social-grid">
+          <div class="p-social-btn" id="soc-instagram"><span>📸</span>Instagram</div>
+          <div class="p-social-btn" id="soc-linkedin"><span>💼</span>LinkedIn</div>
+          <div class="p-social-btn" id="soc-twitter"><span>🐦</span>X</div>
+          <div class="p-social-btn" id="soc-youtube"><span>▶️</span>YouTube</div>
+        </div>
+
+        <button class="p-save-btn" id="p-save-btn" style="background:#533AB7;" onclick="flashSave(this)">
+          📇 Save contact
+        </button>
+      </div>
+
+      <div class="p-dot-badge">Powered by dot. ·</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentTheme = '#533AB7';
+  let photoDataUrl = null;
+
+  function getInitials(name) {
+    if (!name.trim()) return '?';
+    return name.trim().split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  }
+
+  function cleanUrl(url) {
+    return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  }
+
+  function update() {
+    const name    = document.getElementById('inp-name').value;
+    const title   = document.getElementById('inp-title').value;
+    const bio     = document.getElementById('inp-bio').value;
+    const phone   = document.getElementById('inp-phone').value;
+    const email   = document.getElementById('inp-email').value;
+    const website = document.getElementById('inp-website').value;
+    const insta   = document.getElementById('inp-instagram').value;
+    const li      = document.getElementById('inp-linkedin').value;
+    const tw      = document.getElementById('inp-twitter').value;
+    const yt      = document.getElementById('inp-youtube').value;
+
+    const initials = getInitials(name || 'Ahmed Khan');
+
+    document.getElementById('p-name').textContent  = name  || 'Your name';
+    document.getElementById('p-title').textContent = title || 'Your title';
+    document.getElementById('p-bio').textContent   = bio   || '';
+
+    if (!photoDataUrl) {
+      document.getElementById('p-avatar').innerHTML = initials;
+      document.getElementById('builderAvatar').innerHTML = initials;
+    }
+
+    const rowPhone   = document.getElementById('row-phone');
+    const rowEmail   = document.getElementById('row-email');
+    const rowWebsite = document.getElementById('row-website');
+
+    if (phone) { document.getElementById('p-phone').textContent = phone; rowPhone.style.display = 'flex'; }
+    else rowPhone.style.display = 'none';
+
+    if (email) { document.getElementById('p-email').textContent = email; rowEmail.style.display = 'flex'; }
+    else rowEmail.style.display = 'none';
+
+    if (website) { document.getElementById('p-website').textContent = cleanUrl(website); rowWebsite.style.display = 'flex'; }
+    else rowWebsite.style.display = 'none';
+
+    document.getElementById('soc-instagram').style.opacity = insta ? '1' : '0.3';
+    document.getElementById('soc-linkedin').style.opacity  = li   ? '1' : '0.3';
+    document.getElementById('soc-twitter').style.opacity   = tw   ? '1' : '0.3';
+    document.getElementById('soc-youtube').style.opacity   = yt   ? '1' : '0.3';
+  }
+
+  function setTheme(el) {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    currentTheme = el.dataset.color;
+    document.getElementById('p-header').style.background    = currentTheme;
+    document.getElementById('p-save-btn').style.background  = currentTheme;
+    document.documentElement.style.setProperty('--accent', currentTheme);
+  }
+
+  function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      photoDataUrl = ev.target.result;
+      const imgTag = `<img src="${photoDataUrl}" alt="profile photo" />`;
+      document.getElementById('p-avatar').innerHTML = imgTag;
+      document.getElementById('builderAvatar').innerHTML = imgTag;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function flashSave(btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✅ Saved!';
+    btn.style.opacity = '0.8';
+    setTimeout(() => { btn.textContent = orig; btn.style.opacity = '1'; }, 1600);
+  }
+
+  update();
+</script>
+</body>
+</html>
